@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zuyderland – Maaltijden Rapportage</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #005B8E;
+    --blue-dark: #003F6B;
+    --blue-light: #E8F4FC;
+    --blue-mid: #0078B4;
+    --accent: #00A3D9;
+    --green: #2ECC71;
+    --orange: #F39C12;
+    --red: #E74C3C;
+    --bg: #F0F6FB;
+    --white: #ffffff;
+    --text: #1a2a3a;
+    --muted: #6B8299;
+    --border: #C8DFF0;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* TOP NAV */
+  .topbar {
+    background: var(--blue-dark);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(0,63,107,0.3);
+  }
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo-box {
+    width: 40px; height: 40px;
+    background: var(--blue-mid);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px; font-weight: 700; color: white;
+  }
+  .topbar-title {
+    color: white;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  .topbar-sub {
+    color: rgba(255,255,255,0.55);
+    font-size: 12px;
+  }
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: rgba(255,255,255,0.6);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab-btn.active, .tab-btn:hover {
+    background: rgba(255,255,255,0.12);
+    color: white;
+  }
+  .tab-btn.active {
+    background: var(--blue-mid);
+    color: white;
+  }
+
+  /* PAGES */
+  .page { display: none; padding: 32px; max-width: 1200px; margin: 0 auto; }
+  .page.active { display: block; }
+
+  /* PAGE HEADER */
+  .page-header {
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--blue-dark);
+    margin-bottom: 4px;
+  }
+  .page-header p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+
+  /* CARDS */
+  .card {
+    background: white;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 2px 12px rgba(0,91,142,0.06);
+    border: 1px solid var(--border);
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* FORM LAYOUT */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .form-group label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--blue-dark);
+  }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 10px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--text);
+    transition: border-color 0.2s;
+    background: white;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: var(--blue-mid);
+    box-shadow: 0 0 0 3px rgba(0,120,180,0.12);
+  }
+
+  /* QUESTION SECTIONS */
+  .q-section {
+    margin-bottom: 20px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .q-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, var(--blue-dark), var(--blue-mid));
+  }
+  .q-num {
+    width: 28px; height: 28px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: white;
+    flex-shrink: 0;
+  }
+  .q-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: white;
+    line-height: 1.4;
+  }
+  .q-body {
+    padding: 16px 18px;
+    background: white;
+  }
+
+  /* RADIO/CHECKBOX OPTIONS */
+  .options-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .opt-btn {
+    padding: 8px 16px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    user-select: none;
+  }
+  .opt-btn:hover { border-color: var(--accent); color: var(--blue); }
+  .opt-btn.selected {
+    border-color: var(--blue-mid);
+    background: var(--blue-light);
+    color: var(--blue-dark);
+    font-weight: 600;
+  }
+
+  /* SCALE (Q11) */
+  .scale-row {
+    display: flex;
+    gap: 6px;
+  }
+  .scale-btn {
+    flex: 1;
+    padding: 10px 4px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+  .scale-btn:hover { border-color: var(--accent); }
+  .scale-btn.selected { border-color: var(--blue-mid); background: var(--blue-mid); color: white; }
+  .scale-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 6px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  /* FOLLOW-UP */
+  .followup {
+    margin-top: 12px;
+    padding: 12px 16px;
+    background: var(--blue-light);
+    border-radius: 8px;
+    border-left: 3px solid var(--accent);
+  }
+  .followup-label {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--blue-dark);
+    margin-bottom: 8px;
+    font-weight: 500;
+  }
+  .followup-label::before { content: '↳ '; }
+
+  .open-input {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    background: white;
+    resize: none;
+  }
+  .open-input:focus { outline: none; border-color: var(--blue-mid); }
+
+  /* BUTTONS */
+  .btn {
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary {
+    background: var(--blue-mid);
+    color: white;
+  }
+  .btn-primary:hover { background: var(--blue-dark); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,91,142,0.25); }
+  .btn-secondary {
+    background: white;
+    color: var(--blue);
+    border: 2px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--blue-mid); }
+  .btn-danger {
+    background: #FEE2E2;
+    color: var(--red);
+    border: none;
+  }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: white;
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--blue-mid);
+  }
+  .stat-val {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--blue-dark);
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* CHARTS */
+  .charts-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .chart-full { grid-column: 1 / -1; }
+
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; }
+  .bar-row { display: flex; align-items: center; gap: 10px; }
+  .bar-label { font-size: 12px; color: var(--muted); width: 130px; flex-shrink: 0; text-align: right; }
+  .bar-track { flex: 1; background: var(--blue-light); border-radius: 6px; height: 28px; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%; border-radius: 6px;
+    background: linear-gradient(90deg, var(--blue-mid), var(--accent));
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex; align-items: center;
+    padding-left: 10px;
+  }
+  .bar-count { font-size: 12px; font-weight: 600; color: white; white-space: nowrap; }
+  .bar-pct { font-size: 12px; color: var(--muted); flex-shrink: 0; width: 38px; text-align: right; }
+
+  /* SCORE GAUGE */
+  .score-display {
+    text-align: center;
+    padding: 16px 0;
+  }
+  .score-big {
+    font-family: 'DM Serif Display', serif;
+    font-size: 64px;
+    line-height: 1;
+  }
+  .score-max { font-size: 20px; color: var(--muted); }
+  .score-stars { font-size: 20px; margin-top: 4px; }
+
+  /* DEPT FILTER */
+  .dept-filter {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+  .dept-chip {
+    padding: 6px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: white;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .dept-chip.active, .dept-chip:hover {
+    border-color: var(--blue-mid);
+    color: var(--blue-dark);
+    background: var(--blue-light);
+  }
+  .dept-chip.active { font-weight: 600; }
+
+  /* RECORDS TABLE */
+  .records-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .records-table th {
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--blue-dark);
+    color: white;
+    font-weight: 600;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .records-table th:first-child { border-radius: 8px 0 0 0; }
+  .records-table th:last-child { border-radius: 0 8px 0 0; }
+  .records-table td {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  .records-table tr:last-child td { border-bottom: none; }
+  .records-table tr:hover td { background: var(--blue-light); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .badge-green { background: #D1FAE5; color: #065F46; }
+  .badge-orange { background: #FEF3C7; color: #92400E; }
+  .badge-red { background: #FEE2E2; color: #991B1B; }
+  .badge-blue { background: var(--blue-light); color: var(--blue-dark); }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 32px; right: 32px;
+    background: var(--blue-dark);
+    color: white;
+    padding: 14px 24px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 999;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* EMPTY STATE */
+  .empty {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty h3 { font-size: 18px; color: var(--blue-dark); margin-bottom: 6px; }
+
+  /* SECTION DIVIDER */
+  .section-sep {
+    height: 1px;
+    background: var(--border);
+    margin: 20px 0;
+  }
+
+  .form-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+
+  .entry-counter {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    background: var(--blue-light);
+    border-radius: 20px;
+    font-size: 13px;
+    color: var(--blue-dark);
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .charts-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-logo">
+    <div class="logo-box">Z</div>
+    <div>
+      <div class="topbar-title">Zuyderland Medisch Centrum</div>
+      <div class="topbar-sub">Maaltijden Tevredenheid · Rapportage</div>
+    </div>
+  </div>
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="showTab('invoer')">📋 Invoer</button>
+    <button class="tab-btn" onclick="showTab('rapportage')">📊 Rapportage</button>
+    <button class="tab-btn" onclick="showTab('overzicht')">📁 Alle Inzendingen</button>
+  </div>
+</div>
+
+<!-- ====== PAGE: INVOER ====== -->
+<div class="page active" id="page-invoer">
+  <div class="page-header">
+    <h1>Enquête Invoer</h1>
+    <p>Voer hier de antwoorden in van een ingevulde patiëntenquête.</p>
+  </div>
+
+  <div class="card" style="margin-bottom:20px;">
+    <div class="card-title">Gegevens Interviewer</div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Datum</label>
+        <input type="date" id="f-datum">
+      </div>
+      <div class="form-group">
+        <label>Afdeling</label>
+        <select id="f-afdeling">
+          <option value="">— Selecteer afdeling —</option>
+          <option>Cardiologie</option>
+          <option>Chirurgie</option>
+          <option>Geriatrie</option>
+          <option>Interne Geneeskunde</option>
+          <option>Longgeneeskunde</option>
+          <option>Neurologie</option>
+          <option>Oncologie</option>
+          <option>Orthopedie</option>
+          <option>Revalidatie</option>
+          <option>Urologie</option>
+          <option>Anders</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Interviewer</label>
+        <input type="text" id="f-interviewer" placeholder="Naam interviewer">
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">1</div><div class="q-text">Welke warme maaltijd heeft u vandaag genuttigd?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q1">
+        <button class="opt-btn" onclick="pick('q1',this,'q1-followup','Warme maaltijd van het menu|Alternatieve warme maaltijd|Geen warme maaltijd gegeten')">Warme maaltijd van het menu</button>
+        <button class="opt-btn" onclick="pick('q1',this,'q1-followup','Warme maaltijd van het menu|Alternatieve warme maaltijd|Geen warme maaltijd gegeten')">Alternatieve warme maaltijd</button>
+        <button class="opt-btn" onclick="pick('q1',this,'q1-followup','Warme maaltijd van het menu|Alternatieve warme maaltijd|Geen warme maaltijd gegeten')">Geen warme maaltijd gegeten</button>
+        <button class="opt-btn" onclick="pick('q1',this,'q1-followup','Warme maaltijd van het menu|Alternatieve warme maaltijd|Geen warme maaltijd gegeten')">Anders</button>
+      </div>
+      <div class="followup" id="q1-followup" style="display:none;">
+        <div class="followup-label">Namelijk:</div>
+        <textarea class="open-input" id="q1-open" rows="2" placeholder="Toelichting..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">2</div><div class="q-text">Is er voldoende rekening gehouden met dieetvoorschriften of voedingsprincipes?</div></div>
+    <div class="q-body">
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px;font-style:italic;">bijv. halal, koosjer, vegetarisch, veganistisch, allergieën, medisch dieet</div>
+      <div class="options-grid" id="q2" onchange="">
+        <button class="opt-btn" onclick="pick('q2',this,'q2-followup','Ja, volledig|Niet van toepassing')">Ja, volledig</button>
+        <button class="opt-btn" onclick="pick('q2',this,'q2-followup','')">Gedeeltelijk</button>
+        <button class="opt-btn" onclick="pick('q2',this,'q2-followup','')">Nee</button>
+        <button class="opt-btn" onclick="pick('q2',this,'q2-followup','Ja, volledig|Niet van toepassing')">Niet van toepassing</button>
+      </div>
+      <div class="followup" id="q2-followup" style="display:none;">
+        <div class="followup-label">Indien gedeeltelijk of nee: Waarmee is onvoldoende rekening gehouden?</div>
+        <textarea class="open-input" id="q2-open" rows="2" placeholder="Toelichting..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">3</div><div class="q-text">Hoe tevreden bent u over de maaltijden tijdens uw opname?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q3">
+        <button class="opt-btn" onclick="pick('q3',this)">Zeer ontevreden</button>
+        <button class="opt-btn" onclick="pick('q3',this)">Ontevreden</button>
+        <button class="opt-btn" onclick="pick('q3',this)">Neutraal</button>
+        <button class="opt-btn" onclick="pick('q3',this)">Tevreden</button>
+        <button class="opt-btn" onclick="pick('q3',this)">Zeer tevreden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">4</div><div class="q-text">Hoe goed kunt u de warme maaltijden nuttigen/verdragen (ongeacht de smaak)?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q4">
+        <button class="opt-btn" onclick="pick('q4',this)">Goed</button>
+        <button class="opt-btn" onclick="pick('q4',this)">Neutraal</button>
+        <button class="opt-btn" onclick="pick('q4',this)">Moeilijk</button>
+        <button class="opt-btn" onclick="pick('q4',this)">Niet goed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">5</div><div class="q-text">Hoe ervaart u de smaak van uw maaltijd?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q5">
+        <button class="opt-btn" onclick="pick('q5',this)">Te flauw</button>
+        <button class="opt-btn" onclick="pick('q5',this)">Iets te flauw</button>
+        <button class="opt-btn" onclick="pick('q5',this)">Precies goed</button>
+        <button class="opt-btn" onclick="pick('q5',this)">Te sterk</button>
+        <button class="opt-btn" onclick="pick('q5',this)">Weet ik niet</button>
+      </div>
+      <div class="followup" style="margin-top:12px;">
+        <div class="followup-label">Worden smaakversterkers zoals zout en peper voldoende aangeboden?</div>
+        <div class="options-grid" id="q5b">
+          <button class="opt-btn" onclick="pick('q5b',this)">Ja</button>
+          <button class="opt-btn" onclick="pick('q5b',this)">Soms</button>
+          <button class="opt-btn" onclick="pick('q5b',this)">Nee</button>
+          <button class="opt-btn" onclick="pick('q5b',this)">Niet van toepassing</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">6</div><div class="q-text">Hoe ervaart u de keuzes in het menu?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q6">
+        <button class="opt-btn" onclick="pick('q6',this)">Te weinig keuze</button>
+        <button class="opt-btn" onclick="pick('q6',this)">Voldoende keuze</button>
+        <button class="opt-btn" onclick="pick('q6',this)">Te veel keuze</button>
+      </div>
+      <div class="followup" style="margin-top:12px;">
+        <div class="followup-label">Bieden de voedingsassistenten extra keuzes of alternatieven wanneer u iets anders wenst?</div>
+        <div class="options-grid" id="q6b">
+          <button class="opt-btn" onclick="pick('q6b',this)">Ja</button>
+          <button class="opt-btn" onclick="pick('q6b',this)">Soms</button>
+          <button class="opt-btn" onclick="pick('q6b',this)">Nee</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">7</div><div class="q-text">Heeft u vegetarische of plantaardige gerechten gekozen tijdens uw opname?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q7">
+        <button class="opt-btn" onclick="pick('q7',this,'q7-followup','Ja')">Ja</button>
+        <button class="opt-btn" onclick="pick('q7',this,'q7-followup','')">Nee</button>
+        <button class="opt-btn" onclick="pick('q7',this,'q7-followup','')">Weet ik niet</button>
+      </div>
+      <div class="followup" id="q7-followup" style="display:none;">
+        <div class="followup-label">Welke vegetarische of plantaardige gerechten heeft u gegeten?</div>
+        <textarea class="open-input" id="q7-open" rows="2" placeholder="Beschrijving gerechten..."></textarea>
+        <div class="followup-label" style="margin-top:10px;">Hoe ervaart u deze gerechten?</div>
+        <div class="options-grid" id="q7b">
+          <button class="opt-btn" onclick="pick('q7b',this)">Onvoldoende</button>
+          <button class="opt-btn" onclick="pick('q7b',this)">Matig</button>
+          <button class="opt-btn" onclick="pick('q7b',this)">Voldoende</button>
+          <button class="opt-btn" onclick="pick('q7b',this)">Goed</button>
+          <button class="opt-btn" onclick="pick('q7b',this)">Zeer goed</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">8</div><div class="q-text">Hoe ervaart u de portiegrootte van uw maaltijden?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q8">
+        <button class="opt-btn" onclick="pick('q8',this)">Te klein</button>
+        <button class="opt-btn" onclick="pick('q8',this)">Precies goed</button>
+        <button class="opt-btn" onclick="pick('q8',this)">Te groot</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">9</div><div class="q-text">Hoe vindt u de opmaak/presentatie van uw maaltijd?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q9">
+        <button class="opt-btn" onclick="pick('q9',this)">Onvoldoende</button>
+        <button class="opt-btn" onclick="pick('q9',this)">Matig</button>
+        <button class="opt-btn" onclick="pick('q9',this)">Voldoende</button>
+        <button class="opt-btn" onclick="pick('q9',this)">Goed</button>
+        <button class="opt-btn" onclick="pick('q9',this)">Zeer goed</button>
+      </div>
+      <div class="followup" style="margin-top:12px;">
+        <div class="followup-label">Wat vindt u goed aan de presentatie?</div>
+        <div class="options-grid" id="q9b">
+          <button class="opt-btn" onclick="pickMulti('q9b',this)">Kleur van de maaltijd</button>
+          <button class="opt-btn" onclick="pickMulti('q9b',this)">Verdeling op het bord</button>
+          <button class="opt-btn" onclick="pickMulti('q9b',this)">Anders</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">10</div><div class="q-text">Wat zou u het meest willen verbeteren aan de maaltijden?</div></div>
+    <div class="q-body">
+      <div class="options-grid" id="q10">
+        <button class="opt-btn" onclick="pickMulti('q10',this)">Meer smaak</button>
+        <button class="opt-btn" onclick="pickMulti('q10',this)">Meer keuze</button>
+        <button class="opt-btn" onclick="pickMulti('q10',this)">Meer variatie</button>
+        <button class="opt-btn" onclick="pickMulti('q10',this)">Beter passend bij klachten</button>
+        <button class="opt-btn" onclick="pickMulti('q10',this); toggleFollowup('q10-followup',this)">Anders</button>
+      </div>
+      <div class="followup" id="q10-followup" style="display:none;">
+        <div class="followup-label">Namelijk:</div>
+        <textarea class="open-input" id="q10-open" rows="2" placeholder="Toelichting..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="q-section">
+    <div class="q-header"><div class="q-num">11</div><div class="q-text">Welk cijfer geeft u de warme maaltijd tijdens uw opname?</div></div>
+    <div class="q-body">
+      <div class="scale-row" id="q11">
+        <button class="scale-btn" onclick="pickScale(this,1)">1</button>
+        <button class="scale-btn" onclick="pickScale(this,2)">2</button>
+        <button class="scale-btn" onclick="pickScale(this,3)">3</button>
+        <button class="scale-btn" onclick="pickScale(this,4)">4</button>
+        <button class="scale-btn" onclick="pickScale(this,5)">5</button>
+        <button class="scale-btn" onclick="pickScale(this,6)">6</button>
+        <button class="scale-btn" onclick="pickScale(this,7)">7</button>
+        <button class="scale-btn" onclick="pickScale(this,8)">8</button>
+        <button class="scale-btn" onclick="pickScale(this,9)">9</button>
+        <button class="scale-btn" onclick="pickScale(this,10)">10</button>
+      </div>
+      <div class="scale-labels"><span>1 = Zeer slecht</span><span>10 = Uitstekend</span></div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <button class="btn btn-secondary" onclick="resetForm()">🔄 Nieuw formulier</button>
+    <button class="btn btn-primary" onclick="saveEntry()">✅ Opslaan &amp; Volgende</button>
+  </div>
+</div>
+
+<!-- ====== PAGE: RAPPORTAGE ====== -->
+<div class="page" id="page-rapportage">
+  <div class="page-header">
+    <h1>Rapportage Dashboard</h1>
+    <p>Overzicht van alle ingevulde enquêtes, gefilterd per afdeling.</p>
+  </div>
+
+  <div class="dept-filter" id="dept-filter">
+    <button class="dept-chip active" onclick="filterDept('alle',this)">Alle afdelingen</button>
+  </div>
+
+  <div class="stats-grid" id="stats-grid">
+    <div class="stat-card"><div class="stat-val" id="s-total">0</div><div class="stat-label">Totaal inzendingen</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-score" style="color:var(--blue-mid)">—</div><div class="stat-label">Gemiddeld cijfer (V11)</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-tevreden" style="color:var(--green)">—</div><div class="stat-label">% Tevreden/Zeer Tevreden</div></div>
+    <div class="stat-card"><div class="stat-val" id="s-portie" style="color:var(--orange)">—</div><div class="stat-label">% Portie Precies Goed</div></div>
+  </div>
+
+  <div class="charts-grid">
+    <!-- Q3 Tevredenheid -->
+    <div class="card">
+      <div class="card-title">V3 · Tevredenheid Maaltijden</div>
+      <div class="bar-chart" id="chart-q3"></div>
+    </div>
+    <!-- Q11 Cijfer -->
+    <div class="card">
+      <div class="card-title">V11 · Gemiddeld Cijfer</div>
+      <div class="score-display">
+        <div class="score-big" id="score-big" style="color:var(--blue-mid)">—</div>
+        <div style="font-size:14px;color:var(--muted);margin-top:6px;">gemiddelde score</div>
+        <div class="score-stars" id="score-stars"></div>
+      </div>
+      <div class="bar-chart" id="chart-q11" style="margin-top:16px;"></div>
+    </div>
+    <!-- Q5 Smaak -->
+    <div class="card">
+      <div class="card-title">V5 · Smaakbeleving</div>
+      <div class="bar-chart" id="chart-q5"></div>
+    </div>
+    <!-- Q8 Portie -->
+    <div class="card">
+      <div class="card-title">V8 · Portiegrootte</div>
+      <div class="bar-chart" id="chart-q8"></div>
+    </div>
+    <!-- Q6 Keuze -->
+    <div class="card">
+      <div class="card-title">V6 · Menukeuze</div>
+      <div class="bar-chart" id="chart-q6"></div>
+    </div>
+    <!-- Q9 Presentatie -->
+    <div class="card">
+      <div class="card-title">V9 · Presentatie</div>
+      <div class="bar-chart" id="chart-q9"></div>
+    </div>
+    <!-- Q10 Verbeterpunten full width -->
+    <div class="card chart-full">
+      <div class="card-title">V10 · Gewenste Verbeteringen</div>
+      <div class="bar-chart" id="chart-q10"></div>
+    </div>
+    <!-- Q1 Maaltijd type -->
+    <div class="card">
+      <div class="card-title">V1 · Type Maaltijd</div>
+      <div class="bar-chart" id="chart-q1"></div>
+    </div>
+    <!-- Q4 Verdraagbaarheid -->
+    <div class="card">
+      <div class="card-title">V4 · Verdraagbaarheid</div>
+      <div class="bar-chart" id="chart-q4"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ====== PAGE: OVERZICHT ====== -->
+<div class="page" id="page-overzicht">
+  <div class="page-header">
+    <h1>Alle Inzendingen</h1>
+    <p>Volledig overzicht van alle ingevoerde enquêtes.</p>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div class="card-title" style="margin:0;">Inzendingen</div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <div class="entry-counter">📋 <span id="entry-count">0</span> inzendingen</div>
+        <button class="btn btn-danger" onclick="clearAll()" style="padding:8px 16px;font-size:13px;">🗑️ Alles wissen</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="records-table" id="records-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Datum</th>
+            <th>Afdeling</th>
+            <th>Interviewer</th>
+            <th>V3 Tevredenheid</th>
+            <th>V5 Smaak</th>
+            <th>V8 Portie</th>
+            <th>V11 Cijfer</th>
+            <th>Acties</th>
+          </tr>
+        </thead>
+        <tbody id="records-body">
+          <tr><td colspan="9"><div class="empty"><div class="empty-icon">📋</div><h3>Nog geen enquêtes ingevoerd</h3><p>Ga naar het Invoer-tabblad om te beginnen.</p></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+let responses = [];
+let currentScore = null;
+let activeDept = 'alle';
+
+// Today as default date
+document.getElementById('f-datum').valueAsDate = new Date();
+
+function showTab(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'rapportage') renderDashboard();
+  if (name === 'overzicht') renderTable();
+}
+
+function pick(group, btn, followupId, hideValues) {
+  document.querySelectorAll(`#${group} .opt-btn`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (followupId) {
+    const fu = document.getElementById(followupId);
+    const hide = hideValues ? hideValues.split('|') : [];
+    fu.style.display = hide.includes(btn.textContent.trim()) ? 'none' : 'flex';
+    fu.style.display = hide.includes(btn.textContent.trim()) ? 'none' : 'block';
+  }
+}
+
+function pickMulti(group, btn) {
+  btn.classList.toggle('selected');
+}
+
+function pickScale(btn, val) {
+  document.querySelectorAll('#q11 .scale-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  currentScore = val;
+}
+
+function toggleFollowup(id, btn) {
+  const el = document.getElementById(id);
+  // After pickMulti runs, check if btn is now selected
+  setTimeout(() => {
+    el.style.display = btn.classList.contains('selected') ? 'block' : 'none';
+  }, 0);
+}
+
+function getSelected(group) {
+  const sel = document.querySelector(`#${group} .opt-btn.selected`);
+  return sel ? sel.textContent.trim() : null;
+}
+
+function getMultiSelected(group) {
+  return [...document.querySelectorAll(`#${group} .opt-btn.selected`)].map(b => b.textContent.trim());
+}
+
+function resetForm() {
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.scale-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.open-input').forEach(i => i.value = '');
+  document.querySelectorAll('.followup[id]').forEach(f => f.style.display = 'none');
+  document.getElementById('f-datum').valueAsDate = new Date();
+  document.getElementById('f-afdeling').value = '';
+  document.getElementById('f-interviewer').value = '';
+  currentScore = null;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function saveEntry() {
+  const afd = document.getElementById('f-afdeling').value;
+  if (!afd) { showToast('⚠️ Selecteer een afdeling'); return; }
+
+  const entry = {
+    id: Date.now(),
+    datum: document.getElementById('f-datum').value,
+    afdeling: afd,
+    interviewer: document.getElementById('f-interviewer').value || '—',
+    q1: getSelected('q1'),
+    q1_open: document.getElementById('q1-open').value,
+    q2: getSelected('q2'),
+    q2_open: document.getElementById('q2-open').value,
+    q3: getSelected('q3'),
+    q4: getSelected('q4'),
+    q5: getSelected('q5'),
+    q5b: getSelected('q5b'),
+    q6: getSelected('q6'),
+    q6b: getSelected('q6b'),
+    q7: getSelected('q7'),
+    q7_open: document.getElementById('q7-open').value,
+    q7b: getSelected('q7b'),
+    q8: getSelected('q8'),
+    q9: getSelected('q9'),
+    q9b: getMultiSelected('q9b'),
+    q10: getMultiSelected('q10'),
+    q10_open: document.getElementById('q10-open').value,
+    q11: currentScore,
+  };
+
+  responses.push(entry);
+  showToast('✅ Enquête opgeslagen! (' + responses.length + ' totaal)');
+  resetForm();
+  updateDeptFilter();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function updateDeptFilter() {
+  const depts = [...new Set(responses.map(r => r.afdeling))].sort();
+  const container = document.getElementById('dept-filter');
+  container.innerHTML = `<button class="dept-chip ${activeDept==='alle'?'active':''}" onclick="filterDept('alle',this)">Alle afdelingen</button>`;
+  depts.forEach(d => {
+    const btn = document.createElement('button');
+    btn.className = 'dept-chip' + (activeDept === d ? ' active' : '');
+    btn.textContent = d;
+    btn.onclick = function() { filterDept(d, this); };
+    container.appendChild(btn);
+  });
+}
+
+function filterDept(dept, btn) {
+  activeDept = dept;
+  document.querySelectorAll('.dept-chip').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderDashboard();
+}
+
+function getFiltered() {
+  return activeDept === 'alle' ? responses : responses.filter(r => r.afdeling === activeDept);
+}
+
+function renderDashboard() {
+  updateDeptFilter();
+  const data = getFiltered();
+  const n = data.length;
+
+  document.getElementById('s-total').textContent = n;
+
+  if (n === 0) {
+    document.getElementById('s-score').textContent = '—';
+    document.getElementById('s-tevreden').textContent = '—';
+    document.getElementById('s-portie').textContent = '—';
+    document.getElementById('score-big').textContent = '—';
+    document.getElementById('score-stars').textContent = '';
+    ['q1','q3','q4','q5','q6','q8','q9','q10','q11'].forEach(q => {
+      const el = document.getElementById('chart-' + q);
+      if (el) el.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:12px 0;">Nog geen data</div>';
+    });
+    return;
+  }
+
+  // Avg score Q11
+  const scores = data.filter(r => r.q11).map(r => r.q11);
+  const avg = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : '—';
+  document.getElementById('s-score').textContent = avg;
+  document.getElementById('score-big').textContent = avg;
+  const stars = avg !== '—' ? Math.round(avg/2) : 0;
+  document.getElementById('score-stars').textContent = '⭐'.repeat(Math.min(stars,5));
+
+  // % tevreden
+  const tevr = data.filter(r => r.q3 === 'Tevreden' || r.q3 === 'Zeer tevreden').length;
+  document.getElementById('s-tevreden').textContent = n ? Math.round(tevr/n*100) + '%' : '—';
+
+  // % portie goed
+  const portie = data.filter(r => r.q8 === 'Precies goed').length;
+  document.getElementById('s-portie').textContent = n ? Math.round(portie/n*100) + '%' : '—';
+
+  // Render charts
+  renderBarChart('chart-q1', data, 'q1', ['Warme maaltijd van het menu','Alternatieve warme maaltijd','Geen warme maaltijd gegeten','Anders']);
+  renderBarChart('chart-q3', data, 'q3', ['Zeer ontevreden','Ontevreden','Neutraal','Tevreden','Zeer tevreden']);
+  renderBarChart('chart-q4', data, 'q4', ['Goed','Neutraal','Moeilijk','Niet goed']);
+  renderBarChart('chart-q5', data, 'q5', ['Te flauw','Iets te flauw','Precies goed','Te sterk','Weet ik niet']);
+  renderBarChart('chart-q6', data, 'q6', ['Te weinig keuze','Voldoende keuze','Te veel keuze']);
+  renderBarChart('chart-q8', data, 'q8', ['Te klein','Precies goed','Te groot']);
+  renderBarChart('chart-q9', data, 'q9', ['Onvoldoende','Matig','Voldoende','Goed','Zeer goed']);
+  renderMultiBarChart('chart-q10', data, 'q10', ['Meer smaak','Meer keuze','Meer variatie','Beter passend bij klachten','Anders']);
+
+  // Q11 distribution
+  const scoreDist = {};
+  for(let i=1;i<=10;i++) scoreDist[i]=0;
+  scores.forEach(s => { if(scoreDist[s]!==undefined) scoreDist[s]++; });
+  const maxS = Math.max(...Object.values(scoreDist), 1);
+  const q11El = document.getElementById('chart-q11');
+  q11El.innerHTML = Object.entries(scoreDist).map(([k,v]) => `
+    <div class="bar-row">
+      <div class="bar-label">${k}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(v/maxS*100,0)}%;background:${+k>=8?'linear-gradient(90deg,#2ECC71,#27AE60)':+k>=6?'linear-gradient(90deg,#F39C12,#E67E22)':'linear-gradient(90deg,#E74C3C,#C0392B)'}"><span class="bar-count">${v>0?v:''}</span></div></div>
+      <div class="bar-pct">${scores.length?Math.round(v/scores.length*100)+'%':''}</div>
+    </div>`).join('');
+}
+
+function renderBarChart(elId, data, key, options) {
+  const el = document.getElementById(elId);
+  const counts = {};
+  options.forEach(o => counts[o] = 0);
+  data.forEach(r => { if(r[key] && counts[r[key]] !== undefined) counts[r[key]]++; });
+  const total = data.filter(r => r[key]).length || 1;
+  const max = Math.max(...Object.values(counts), 1);
+  el.innerHTML = options.map(o => `
+    <div class="bar-row">
+      <div class="bar-label">${o}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${counts[o]/max*100}%"><span class="bar-count">${counts[o]>0?counts[o]:''}</span></div></div>
+      <div class="bar-pct">${Math.round(counts[o]/total*100)}%</div>
+    </div>`).join('');
+}
+
+function renderMultiBarChart(elId, data, key, options) {
+  const el = document.getElementById(elId);
+  const counts = {};
+  options.forEach(o => counts[o] = 0);
+  data.forEach(r => { if(r[key]) r[key].forEach(v => { if(counts[v]!==undefined) counts[v]++; }); });
+  const max = Math.max(...Object.values(counts), 1);
+  const total = data.length || 1;
+  el.innerHTML = options.map(o => `
+    <div class="bar-row">
+      <div class="bar-label">${o}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${counts[o]/max*100}%"><span class="bar-count">${counts[o]>0?counts[o]:''}</span></div></div>
+      <div class="bar-pct">${Math.round(counts[o]/total*100)}%</div>
+    </div>`).join('');
+}
+
+function renderTable() {
+  const body = document.getElementById('records-body');
+  document.getElementById('entry-count').textContent = responses.length;
+  if (!responses.length) {
+    body.innerHTML = `<tr><td colspan="9"><div class="empty"><div class="empty-icon">📋</div><h3>Nog geen enquêtes ingevoerd</h3><p>Ga naar het Invoer-tabblad om te beginnen.</p></div></td></tr>`;
+    return;
+  }
+  const tevBadge = v => {
+    if (!v) return '<span style="color:var(--muted)">—</span>';
+    if (v.includes('Zeer tevreden') || v === 'Tevreden') return `<span class="badge badge-green">${v}</span>`;
+    if (v === 'Neutraal') return `<span class="badge badge-orange">${v}</span>`;
+    return `<span class="badge badge-red">${v}</span>`;
+  };
+  const scoreBadge = v => {
+    if (!v) return '—';
+    const cls = v >= 8 ? 'badge-green' : v >= 6 ? 'badge-orange' : 'badge-red';
+    return `<span class="badge ${cls}">${v}/10</span>`;
+  };
+  body.innerHTML = responses.map((r,i) => `
+    <tr>
+      <td style="color:var(--muted);font-size:12px;">${i+1}</td>
+      <td>${r.datum || '—'}</td>
+      <td><span class="badge badge-blue">${r.afdeling}</span></td>
+      <td>${r.interviewer}</td>
+      <td>${tevBadge(r.q3)}</td>
+      <td>${r.q5 || '—'}</td>
+      <td>${r.q8 || '—'}</td>
+      <td>${scoreBadge(r.q11)}</td>
+      <td><button class="btn btn-danger" style="padding:4px 12px;font-size:12px;" onclick="deleteEntry(${r.id})">🗑️</button></td>
+    </tr>`).join('');
+}
+
+function deleteEntry(id) {
+  responses = responses.filter(r => r.id !== id);
+  renderTable();
+  showToast('Inzending verwijderd');
+}
+
+function clearAll() {
+  if (confirm('Weet u zeker dat u ALLE inzendingen wilt verwijderen?')) {
+    responses = [];
+    renderTable();
+    showToast('Alle inzendingen gewist');
+  }
+}
+</script>
+</body>
+</html>
